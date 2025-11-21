@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Study Planner + Quiz</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background: #f0f4ff;
+    }
+    h2, h3 {
+        color: #333;
+    }
+    input, select, button {
+        padding: 10px;
+        margin: 6px 0;
+        width: 100%;
+        border-radius: 5px;
+        border: 1px solid #aaa;
+    }
+    button {
+        background: #4b7bff;
+        color: white;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #2a5aff;
+    }
+    .box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 15px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .questionBox {
+        background: #eef2ff;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 8px;
+    }
+</style>
+</head>
+<body>
+
+<h2>📘 Smart Study Planner + Quiz System</h2>
+
+<div class="box">
+    <h3>Enter Your Study Details</h3>
+
+    <label>Subjects (comma separated)</label>
+    <input type="text" id="subjects" placeholder="math, physics, biology">
+
+    <label>Study Duration</label>
+    <select id="duration">
+        <option value="30 mins - 1 hour">30 mins - 1 hour</option>
+        <option value="1 - 2 hours">1 - 2 hours</option>
+        <option value="2 - 3 hours">2 - 3 hours</option>
+        <option value="3 - 4 hours">3 - 4 hours</option>
+    </select>
+
+    <label>Grade</label>
+    <select id="grade">
+        <option value="">Select Grade</option>
+        <script>
+            for(let i=1; i<=10; i++){
+                document.write(`<option value="${i}">Grade ${i}</option>`);
+            }
+        </script>
+    </select>
+
+    <button onclick="generateSchedule()">Generate Study Plan</button>
+</div>
+
+<div class="box" id="outputBox"></div>
+<div class="box" id="quizSection"></div>
+<div class="box" id="explanationSection"></div>
+
+<script>
+// =========================== QUIZ DATABASE ===============================
+const quizDB = {
+    math: [
+        { q: "What is 12 × 8?", a: "96", options: ["72", "96", "102"] },
+        { q: "Solve: 5²", a: "25", options: ["20", "25", "30"] }
+    ],
+    physics: [
+        { q: "Speed = ?", a: "Distance / Time", options: ["Mass × Acceleration", "Distance / Time", "Force × Time"] },
+        { q: "Unit of Force?", a: "Newton", options: ["Joule", "Watt", "Newton"] }
+    ],
+    biology: [
+        { q: "Cell is the ___", a: "basic unit of life", options: ["brain of body", "basic unit of life", "DNA maker"] }
+    ]
+};
+
+
+// =========================== STUDY PLAN GENERATOR ========================
+function generateSchedule() {
+    const subjects = document.getElementById("subjects").value
+        .split(",")
+        .map(s => s.trim().toLowerCase());
+
+    const duration = document.getElementById("duration").value;
+    const grade = document.getElementById("grade").value;
+
+    let scheduleHTML = `<h3>Your Study Plan</h3>`;
+    scheduleHTML += `<p><strong>Grade:</strong> ${grade}</p>`;
+    scheduleHTML += `<p><strong>Study Time:</strong> ${duration}</p>`;
+
+    scheduleHTML += "<h4>Daily Schedule:</h4>";
+
+    subjects.forEach((sub, i) => {
+        scheduleHTML += `<p><strong>Day ${i + 1}:</strong> Study ${sub}</p>`;
+    });
+
+    document.getElementById("outputBox").innerHTML = scheduleHTML;
+
+    loadQuiz(subjects);
+}
+
+
+// =========================== LOAD QUIZ ==================================
+function loadQuiz(subjects) {
+    let quizHTML = `<h3>Smart Quiz</h3>`;
+
+    subjects.forEach(sub => {
+        if (quizDB[sub]) {
+            quizHTML += `<h4>${sub.toUpperCase()}</h4>`;
+            quizDB[sub].forEach((q, index) => {
+                quizHTML += `
+                    <div class='questionBox'>
+                        <p><strong>${q.q}</strong></p>
+                        ${q.options.map(op =>
+                            `<button onclick="checkAnswer('${sub}', ${index}, '${op}')">${op}</button>`
+                        ).join("")}
+                    </div>
+                `;
+            });
+        }
+    });
+
+    document.getElementById("quizSection").innerHTML = quizHTML;
+}
+
+
+// =========================== CHECK ANSWER ================================
+function checkAnswer(subject, index, chosen) {
+    const correct = quizDB[subject][index].a;
+
+    let explanationHTML = "<h3>Explanation</h3>";
+
+    if (chosen === correct) {
+        explanationHTML += `<p style='color:green'><strong>Correct!</strong> ${correct} is the right answer.</p>`;
+    } else {
+        explanationHTML += `<p style='color:red'><strong>Wrong.</strong> Correct answer is: ${correct}</p>`;
+    }
+
+    document.getElementById("explanationSection").innerHTML = explanationHTML;
+}
+</script>
+
+</body>
+</html>
